@@ -1,0 +1,40 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: recicla_entulhos
+    ports:
+      - '5432:5432'
+    volumes:
+      - recicla-entulhos-db:/var/lib/postgresql/data
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/recicla_entulhos?schema=public
+      PORT: 3001
+      FRONTEND_URL: http://localhost:3000
+    depends_on:
+      - postgres
+    ports:
+      - '3001:3001'
+    command: sh -c "npx prisma db push && node dist/main.js"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    depends_on:
+      - api
+    ports:
+      - '3000:3000'
+
+volumes:
+  recicla-entulhos-db:

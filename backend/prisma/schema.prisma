@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusCacamba {
+  DISPONIVEL
+  ALUGADA
+}
+
+model Cacamba {
+  id           String         @id @default(uuid())
+  numeroSerie  String         @unique
+  cor          String
+  status       StatusCacamba  @default(DISPONIVEL)
+  criadoEm     DateTime       @default(now())
+  atualizadoEm DateTime       @updatedAt
+  locacoes     Locacao[]
+
+  @@index([status])
+}
+
+model Locacao {
+  id         String   @id @default(uuid())
+  cacambaId  String
+  cep        String
+  logradouro String
+  bairro     String
+  cidade     String
+  diasLocacao Int?
+  dataPrevistaFim DateTime?
+  dataInicio DateTime @default(now())
+  dataFim    DateTime?
+  cacamba    Cacamba  @relation(fields: [cacambaId], references: [id])
+
+  @@index([cacambaId])
+}
